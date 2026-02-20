@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.invictus.backup-helper",
+  "productName": "InvictusBackup",
+  "directories": {
+    "output": "release"
+  },
+  "artifactName": "${productName}-${version}+${env.BUILD_ID}-win.${ext}",
+  "files": [
+    "dist/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "build/icons/icon.ico",
+      "to": "icon.ico"
+    }
+  ],
+  "win": {
+    "icon": "build/icons/icon.ico",
+    "target": [
+      {
+        "target": "zip",
+        "arch": ["x64"]
+      }
+    ]
+  }
+}

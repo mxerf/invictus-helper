@@ -1,0 +1,44 @@
+{
+  "name": "invictus-helper",
+  "version": "1.0.1",
+  "description": "Backup helper application for Windows",
+  "main": "dist/main/main.js",
+  "private": true,
+  "scripts": {
+    "dev:renderer": "cd src/renderer && vite",
+    "dev:main": "tsc -p src/main/tsconfig.json",
+    "dev": "concurrently \"bun run dev:renderer\" \"bun run dev:main -- --watch\"",
+    "start": "bun run build:main && electron .",
+    "make-icon": "electron-icon-builder --input=app-icon--gas-mask-with-a-glowing-green-shield-ove.png --output=build --flatten",
+    "build:renderer": "cd src/renderer && vite build",
+    "build:main": "tsc -p src/main/tsconfig.json",
+    "build": "bun run build:renderer && bun run build:main",
+    "dist": "bun run build && node scripts/build.js",
+    "dist:win": "bun run build && node scripts/build.js",
+    "release": "npm version patch --no-git-tag-version && bun run dist:win",
+    "release:minor": "npm version minor --no-git-tag-version && bun run dist:win",
+    "release:major": "npm version major --no-git-tag-version && bun run dist:win"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "concurrently": "^8.2.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.0",
+    "electron-icon-builder": "^2.0.1",
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "@fluentui/react-components": "^9.73.0",
+    "@fluentui/react-icons": "^2.0.319",
+    "@types/archiver": "^7.0.0",
+    "archiver": "^7.0.1",
+    "chokidar": "^3.5.3",
+    "electron-store": "^11.0.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}
