@@ -20,6 +20,9 @@ import {
   DismissRegular,
   ArchiveRegular,
 } from '@fluentui/react-icons';
+import { invoke } from '@tauri-apps/api/core';
+import { listen, UnlistenFn } from '@tauri-apps/api/event';
+import { open } from '@tauri-apps/plugin-dialog';
 
 interface AppConfig {
   sourceFolder: string;
@@ -28,18 +31,11 @@ interface AppConfig {
   compress: boolean;
 }
 
-declare global {
-  interface Window {
-    electronAPI: {
-      selectFolder: () => Promise<string | null>;
-      startWatching: () => Promise<{ success: boolean; error?: string }>;
-      stopWatching: () => Promise<{ success: boolean }>;
-      getConfig: () => Promise<AppConfig>;
-      saveConfig: (config: Partial<AppConfig>) => Promise<{ success: boolean }>;
-      onBackupCreated: (callback: (result: any) => void) => void;
-      removeBackupListener: () => void;
-    };
-  }
+interface BackupResult {
+  success: boolean;
+  backupDir?: string;
+  changedFile?: string;
+  error?: string;
 }
 
 function App() {
@@ -55,50 +51,60 @@ function App() {
   const [backupCount, setBackupCount] = useState(0);
 
   useEffect(() => {
-    window.electronAPI.getConfig().then(setConfig);
+    invoke<AppConfig>('get_config').then(setConfig).catch(console.error);
 
-    window.electronAPI.onBackupCreated((result) => {
-      if (result.success) {
+    let unlisten: UnlistenFn | undefined;
+    listen<BackupResult>('backup-created', (event) => {
+      if (event.payload.success) {
         setLastBackup(new Date().toLocaleTimeString());
         setBackupCount((c) => c + 1);
       }
+    }).then((fn) => {
+      unlisten = fn;
     });
 
-    return () => window.electronAPI.removeBackupListener();
+    return () => {
+      if (unlisten) unlisten();
+    };
   }, []);
 
   const handleSelectSource = async () => {
-    const folder = await window.electronAPI.selectFolder();
+    const folder = await open({ directory: true, multiple: false });
     if (folder) {
-      setConfig((c) => ({ ...c, sourceFolder: folder }));
-      window.electronAPI.saveConfig({ sourceFolder: folder });
+      const folderPath = typeof folder === 'string' ? folder : folder[0];
+      setConfig((c) => ({ ...c, sourceFolder: folderPath }));
+      invoke('save_config', { config: { ...config, sourceFolder: folderPath } });
     }
   };
 
   const handleSelectBackup = async () => {
-    const folder = await window.electronAPI.selectFolder();
+    const folder = await open({ directory: true, multiple: false });
     if (folder) {
-      setConfig((c) => ({ ...c, backupFolder: folder }));
-      window.electronAPI.saveConfig({ backupFolder: folder });
+      const folderPath = typeof folder === 'string' ? folder : folder[0];
+      setConfig((c) => ({ ...c, backupFolder: folderPath }));
+      invoke('save_config', { config: { ...config, backupFolder: folderPath } });
     }
   };
 
   const handleToggle = async () => {
     if (isWatching) {
-      await window.electronAPI.stopWatching();
+      await invoke('stop_watching');
       setIsWatching(false);
     } else {
-      const result = await window.electronAPI.startWatching();
-      if (result.success) {
+      try {
+        await invoke('start_watching');
         setIsWatching(true);
         setBackupCount(0);
+      } catch (e) {
+        console.error(e);
       }
     }
   };
 
   const updateSetting = <K extends keyof AppConfig>(key: K, value: AppConfig[K]) => {
-    setConfig((c) => ({ ...c, [key]: value }));
-    window.electronAPI.saveConfig({ [key]: value });
+    const newConfig = { ...config, [key]: value };
+    setConfig(newConfig);
+    invoke('save_config', { config: newConfig });
   };
 
   const canStart = config.sourceFolder && config.backupFolder;

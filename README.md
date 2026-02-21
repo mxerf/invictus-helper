@@ -1,11 +1,14 @@
 # Invictus Backup Helper
 
-[![Electron](https://img.shields.io/badge/Electron-28-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Tauri](https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=white)](https://tauri.app/)
+[![Rust](https://img.shields.io/badge/Rust-1.75+-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Windows desktop приложение для автоматического бэкапа папки при изменении файлов.
+
+**Построено на Tauri** — быстрое, лёгкое и безопасное.
 
 ## ✨ Возможности
 
@@ -14,14 +17,19 @@ Windows desktop приложение для автоматического бэ�
 - **Сжатие в ZIP** — опциональное сжатие бэкапов для экономии места
 - **Ротация бэкапов** — автоматическое удаление старых бэкапов
 - **Минималистичный UI** — компактный интерфейс с Fluent Design
+- **Маленький размер** — ~5 MB вместо ~150 MB (Electron)
 
 ## 📦 Установка
 
 ### Из релиза
 
-Скачайте последнюю версию из [Releases](../../releases) и распакуйте архив.
+Скачайте последнюю версию из [Releases](../../releases) и установите.
 
 ### Из исходников
+
+**Требования:**
+- [Rust](https://rustup.rs/) 1.75+
+- [Bun](https://bun.sh/) или Node.js 18+
 
 ```bash
 # Клонирование репозитория
@@ -29,45 +37,41 @@ git clone https://github.com/mxerf/invictus-helper.git
 cd invictus-helper
 
 # Установка зависимостей
-npm install
-# или
 bun install
 ```
 
 ## 🚀 Разработка
 
 ```bash
-# Запуск dev-сервера (Vite + Electron)
-npm run dev
-
-# В отдельном терминале — запуск Electron
-npm start
+# Запуск в режиме разработки
+bun run dev
 ```
 
 ## 🔨 Сборка
 
 ```bash
 # Сборка Windows приложения
-npm run dist:win
+bun run build
 ```
 
-Готовый архив будет в папке `release/`.
+Готовый установщик будет в папке `src-tauri/target/release/bundle/`.
 
 ## 📁 Структура проекта
 
 ```
 invictus-helper/
 ├── src/
-│   ├── main/              # Electron main process
-│   │   ├── main.ts        # Основной процесс, file watcher, backup logic
-│   │   └── preload.ts     # Preload script для IPC
-│   └── renderer/          # React UI
+│   └── renderer/          # React UI (Vite)
 │       ├── src/
 │       │   ├── App.tsx    # Главный компонент
 │       │   └── main.tsx   # Entry point
 │       └── index.html
-├── scripts/               # Build scripts
-├── electron-builder.json  # Конфигурация сборки
+├── src-tauri/             # Tauri backend (Rust)
+│   ├── src/
+│   │   ├── lib.rs         # Основная логика, file watcher, backup
+│   │   └── main.rs        # Entry point
+│   ├── Cargo.toml         # Rust зависимости
+│   └── tauri.conf.json    # Конфигурация Tauri
 └── package.json
 ```
 
@@ -75,13 +79,13 @@ invictus-helper/
 
 | Технология | Назначение |
 |------------|------------|
-| [Electron](https://www.electronjs.org/) | Desktop приложение |
+| [Tauri](https://tauri.app/) | Desktop фреймворк |
+| [Rust](https://www.rust-lang.org/) | Backend логика |
 | [React](https://react.dev/) | UI фреймворк |
 | [Fluent UI](https://react.fluentui.dev/) | Компоненты интерфейса |
-| [Vite](https://vitejs.dev/) | Сборка renderer |
-| [Chokidar](https://github.com/paulmillr/chokidar) | File watcher |
-| [Archiver](https://github.com/archiverjs/node-archiver) | ZIP сжатие |
-| [electron-builder](https://www.electron.build/) | Сборка установщика |
+| [Vite](https://vitejs.dev/) | Сборка frontend |
+| [notify](https://crates.io/crates/notify) | File watcher (Rust) |
+| [zip](https://crates.io/crates/zip) | ZIP сжатие (Rust) |
 
 ## 📄 Лицензия
 

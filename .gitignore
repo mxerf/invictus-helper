@@ -4,8 +4,10 @@ node_modules/
 # Build output
 dist/
 out/
-build/icons/
 *.tgz
+
+# Tauri build output
+src-tauri/target/
 
 # Release artifacts
 release/
