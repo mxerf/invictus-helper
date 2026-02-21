@@ -1,9 +1,21 @@
 {
   "name": "invictus-helper",
   "version": "1.0.1",
-  "description": "Backup helper application for Windows",
+  "description": "Windows desktop app for automatic folder backup on file changes",
   "main": "dist/main/main.js",
-  "private": true,
+  "author": "mxerf",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mxerf/invictus-helper.git"
+  },
+  "keywords": [
+    "electron",
+    "backup",
+    "file-watcher",
+    "windows",
+    "desktop-app"
+  ],
   "scripts": {
     "dev:renderer": "cd src/renderer && vite",
     "dev:main": "tsc -p src/main/tsconfig.json",
