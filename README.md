@@ -85,4 +85,4 @@ invictus-helper/
 
 ## 📄 Лицензия
 
-[MIT](LICENSE) © 2024
+[MIT](LICENSE) © 2026

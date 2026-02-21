@@ -19,17 +19,17 @@
   "scripts": {
     "dev:renderer": "cd src/renderer && vite",
     "dev:main": "tsc -p src/main/tsconfig.json",
-    "dev": "concurrently \"bun run dev:renderer\" \"bun run dev:main -- --watch\"",
-    "start": "bun run build:main && electron .",
+    "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:main -- --watch\"",
+    "start": "npm run build:main && electron .",
     "make-icon": "electron-icon-builder --input=app-icon--gas-mask-with-a-glowing-green-shield-ove.png --output=build --flatten",
     "build:renderer": "cd src/renderer && vite build",
     "build:main": "tsc -p src/main/tsconfig.json",
-    "build": "bun run build:renderer && bun run build:main",
-    "dist": "bun run build && node scripts/build.js",
-    "dist:win": "bun run build && node scripts/build.js",
-    "release": "npm version patch --no-git-tag-version && bun run dist:win",
-    "release:minor": "npm version minor --no-git-tag-version && bun run dist:win",
-    "release:major": "npm version major --no-git-tag-version && bun run dist:win"
+    "build": "npm run build:renderer && npm run build:main",
+    "dist": "npm run build && node scripts/build.js",
+    "dist:win": "npm run build && node scripts/build.js",
+    "release": "npm version patch --no-git-tag-version && npm run dist:win",
+    "release:minor": "npm version minor --no-git-tag-version && npm run dist:win",
+    "release:major": "npm version major --no-git-tag-version && npm run dist:win"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
